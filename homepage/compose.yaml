@@ -11,8 +11,12 @@ services:
       - /var/lib/homepage:/app/config
       - /var/run/docker.sock:/var/run/docker.sock:ro
     configs:
-      - source: static_services
+      - source: services
         target: /app/config/services.yaml
+      - source: settings
+        target: /app/config/settings.yaml
+      - source: widgets
+        target: /app/config/widgets.yaml
     labels:
       - traefik.enable=true
       - traefik.docker.network=traefik_default
@@ -25,14 +29,79 @@ services:
       - traefik.http.routers.home.service=home
       - traefik.http.services.home.loadbalancer.server.port=3000
 
-# Hermes runs on a VM, not in Docker, so it can't be discovered via labels.
+# Version-controlled config; docker.yaml etc. still come from /var/lib/homepage.
 configs:
-  static_services:
+  services:
     content: |
+      ---
+      - Home:
+          - AndroidTV Plugin:
+              href: http://homekit.home.arpa:8182
+              description: Android TV Pairing & Config
+
+      - Infra:
+          - TIM Modem:
+              href: http://192.168.11.254
+              description: TIM Modem Admin Page
+          - Unifi:
+              href: https://unifi.ui.com/consoles/8C30669E782A0000000009347CC80000000009B3193400000000684FC084:1581138533/network/default/dashboard
+              description: Ubiquiti Access Console
+          - PVE:
+              href: https://pve.home.arpa:8006
+              description: Proxmox
+          - Dockhand:
+              href: http://node1.home.arpa:3000
+              description: Docker Node Admin Page
+          - Data:
+              href: http://data.home.arpa
+              description: OpenMediaVault
+          - Data Backup:
+              href: http://data.home.arpa:9898
+              description: Backrest Backup Service
+          - Adguard:
+              href: http://adguard.home.arpa
+              description: Adguard Home
+          - Unbound:
+              href: http://unbound.home.arpa:3000/d/ee245028-3ff4-444f-a43f-b2c021346cd9/unbound
+              description: Unbound Grafana Monitoring
+
+      # Hermes runs on a VM, not in Docker, so it can't be discovered via labels.
       - Utilities:
           - Hermes:
               href: https://hermes.home.mrasteris.co
               description: AI Agent
+  settings:
+    content: |
+      ---
+      title: Corso Europa
+
+      background:
+        image: https://plus.unsplash.com/premium_photo-1676110935657-3c43372c8bc2?q=80&w=3870&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D
+        blur: sm
+        opacity: 50
+  widgets:
+    content: |
+      ---
+      - datetime:
+          locale: it
+          text_size: xl
+          format:
+            dateStyle: short
+            timeStyle: medium
+
+      - greeting:
+          text_size: xl
+          text: Corso Europa
+
+      - openmeteo:
+          label: Genoa
+          latitude: 44.4130171
+          longitude: 8.9797474
+          timezone: Europe/Rome
+          units: metric
+          cache: 5 # Time in minutes to cache API responses, to stay within limits
+          format:
+            maximumFractionDigits: 0
 
 networks:
   traefik_default:
