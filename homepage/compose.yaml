@@ -10,6 +10,9 @@ services:
     volumes:
       - /var/lib/homepage:/app/config
       - /var/run/docker.sock:/var/run/docker.sock:ro
+    configs:
+      - source: static_services
+        target: /app/config/services.yaml
     labels:
       - traefik.enable=true
       - traefik.docker.network=traefik_default
@@ -21,6 +24,15 @@ services:
       - traefik.http.routers.home.tls.domains[0].sans=*.${DOMAIN_NAME}
       - traefik.http.routers.home.service=home
       - traefik.http.services.home.loadbalancer.server.port=3000
+
+# Hermes runs on a VM, not in Docker, so it can't be discovered via labels.
+configs:
+  static_services:
+    content: |
+      - Utilities:
+          - Hermes:
+              href: https://hermes.home.mrasteris.co
+              description: AI Agent
 
 networks:
   traefik_default:
