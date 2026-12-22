@@ -1,0 +1,96 @@
+name: outline
+
+services:
+  outline:
+    image: docker.getoutline.com/outlinewiki/outline:latest
+    container_name: outline_server
+    depends_on:
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+
+    networks:
+      - default
+      - traefik_default
+
+    volumes:
+      - Outline:/var/lib/outline/data
+
+    environment:
+      - NODE_ENV=production
+      - URL=https://${DOMAIN_NAME}
+      - PORT=3000
+      - SECRET_KEY=${SECRET_KEY}
+      - UTILS_SECRET=${UTILS_SECRET}
+      - DATABASE_URL=postgres://outline:${POSTGRES_PASSWORD}@postgres:5432/outline
+      - PGSSLMODE=disable
+      - REDIS_URL=redis://redis:6379
+      - FILE_STORAGE=local
+      - FILE_STORAGE_LOCAL_ROOT_DIR=/var/lib/outline/data
+      - FILE_STORAGE_UPLOAD_MAX_SIZE=262144000
+      - FORCE_HTTPS=false
+      - WEB_CONCURRENCY=1
+      # Authentication: Outline needs at least one provider (OIDC, Google, Slack, Azure, ...)
+      # or SMTP for magic-link login. Add the provider variables to the stack env.
+      # - OIDC_CLIENT_ID=${OIDC_CLIENT_ID}
+      # - OIDC_CLIENT_SECRET=${OIDC_CLIENT_SECRET}
+      # - OIDC_AUTH_URI=${OIDC_AUTH_URI}
+      # - OIDC_TOKEN_URI=${OIDC_TOKEN_URI}
+      # - OIDC_USERINFO_URI=${OIDC_USERINFO_URI}
+      # - OIDC_DISPLAY_NAME=${OIDC_DISPLAY_NAME}
+
+    restart: unless-stopped
+
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=traefik_default
+      - traefik.http.routers.outline.rule=Host(`${DOMAIN_NAME}`)
+      - traefik.http.routers.outline.entrypoints=websecure
+      - traefik.http.routers.outline.tls=true
+      - traefik.http.services.outline.loadbalancer.server.port=3000
+      - homepage.group=Utilities
+      - homepage.name=Outline
+      - homepage.href=https://${DOMAIN_NAME}
+      - homepage.description=Team Wiki
+
+  redis:
+    image: redis:8
+    container_name: outline_redis
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:18
+    container_name: outline_postgres
+
+    volumes:
+      - database-data:/var/lib/postgresql
+
+    environment:
+      POSTGRES_USER: outline
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: outline
+
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'outline', '-d', 'outline']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+    restart: unless-stopped
+
+volumes:
+  Outline:
+    external: true
+  database-data:
+
+networks:
+  default: {}
+  traefik_default:
+    external: true
+    name: traefik_default
