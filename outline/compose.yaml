@@ -53,7 +53,7 @@ services:
       - homepage.group=Utilities
       - homepage.name=Outline
       - homepage.href=https://${DOMAIN_NAME}
-      - homepage.description=Team Wiki
+      - homepage.description=Knowledge Base
 
   redis:
     image: redis:8
