@@ -7,6 +7,7 @@ services:
     command:
       - "--api.insecure=true"
       - "--providers.docker=true"
+      - "--providers.file.filename=/etc/traefik/dynamic/hermes.yml"
       - "--entrypoints.web.address=:80"
       - "--entrypoints.websecure.address=:443"
 
@@ -27,6 +28,9 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - traefik_letsencrypt:/letsencrypt
+    configs:
+      - source: hermes_route
+        target: /etc/traefik/dynamic/hermes.yml
     labels:
       - homepage.group=Infra
       - homepage.name=Traefik
@@ -34,6 +38,24 @@ services:
       - homepage.description=Proxy Server
     environment:
       - CF_DNS_API_TOKEN=${CF_DNS_API_TOKEN}
+
+# Hermes runs on a VM, not in Docker, so it is routed through the file provider.
+configs:
+  hermes_route:
+    content: |
+      http:
+        routers:
+          hermes:
+            rule: Host(`hermes.home.mrasteris.co`)
+            entryPoints:
+              - websecure
+            service: hermes
+            tls: {}
+        services:
+          hermes:
+            loadBalancer:
+              servers:
+                - url: http://10.0.50.55:9120
 
 volumes:
   traefik_letsencrypt:
