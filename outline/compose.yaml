@@ -31,16 +31,15 @@ services:
       - FILE_STORAGE_UPLOAD_MAX_SIZE=262144000
       - FORCE_HTTPS=false
       - WEB_CONCURRENCY=1
-      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
-      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}
-      # Other authentication options: Outline needs at least one provider (OIDC, Google, Slack, Azure, ...)
-      # or SMTP for magic-link login. Add the provider variables to the stack env.
-      # - OIDC_CLIENT_ID=${OIDC_CLIENT_ID}
-      # - OIDC_CLIENT_SECRET=${OIDC_CLIENT_SECRET}
-      # - OIDC_AUTH_URI=${OIDC_AUTH_URI}
-      # - OIDC_TOKEN_URI=${OIDC_TOKEN_URI}
-      # - OIDC_USERINFO_URI=${OIDC_USERINFO_URI}
-      # - OIDC_DISPLAY_NAME=${OIDC_DISPLAY_NAME}
+      # Authentication: Google via the generic OIDC provider (the dedicated Google
+      # provider refuses to create a workspace from a personal Gmail account).
+      - OIDC_CLIENT_ID=${OIDC_CLIENT_ID}
+      - OIDC_CLIENT_SECRET=${OIDC_CLIENT_SECRET}
+      - OIDC_AUTH_URI=https://accounts.google.com/o/oauth2/v2/auth
+      - OIDC_TOKEN_URI=https://oauth2.googleapis.com/token
+      - OIDC_USERINFO_URI=https://openidconnect.googleapis.com/v1/userinfo
+      - OIDC_DISPLAY_NAME=Google
+      - OIDC_SCOPES=openid profile email
 
     restart: unless-stopped
 
