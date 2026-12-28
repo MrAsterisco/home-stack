@@ -55,7 +55,7 @@ configs:
           hermes:
             loadBalancer:
               servers:
-                - url: http://10.0.50.55:9120
+                - url: http://10.0.60.10:9120
 
 volumes:
   traefik_letsencrypt:
